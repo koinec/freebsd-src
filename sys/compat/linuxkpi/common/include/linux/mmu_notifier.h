@@ -27,7 +27,13 @@
 #ifndef _LINUXKPI_LINUX_MMU_NOTIFIER_H_
 #define	_LINUXKPI_LINUX_MMU_NOTIFIER_H_
 
+#include <linux/mm_types.h>
+
 struct mmu_notifier {
+};
+
+struct mmu_interval_notifier {
+	struct mm_struct *mm;
 };
 
 #endif /* _LINUXKPI_LINUX_MMU_NOTIFIER_H_ */
