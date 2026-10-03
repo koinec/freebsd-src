@@ -44,6 +44,7 @@ struct rw_semaphore {
 #define	down_read(_rw)			sx_slock(&(_rw)->sx)
 #define	up_read(_rw)			sx_sunlock(&(_rw)->sx)
 #define	down_read_trylock(_rw)		!!sx_try_slock(&(_rw)->sx)
+#define	down_read_interruptible(_rw)	linux_down_read_killable(_rw)
 #define	down_read_killable(_rw)		linux_down_read_killable(_rw)
 #define	down_write_trylock(_rw)		!!sx_try_xlock(&(_rw)->sx)
 #define	down_write_killable(_rw)	linux_down_write_killable(_rw)
