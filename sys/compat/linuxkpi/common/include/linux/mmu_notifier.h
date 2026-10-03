@@ -36,4 +36,13 @@ struct mmu_interval_notifier {
 	struct mm_struct *mm;
 };
 
+static inline unsigned long
+mmu_interval_read_begin(struct mmu_interval_notifier *interval_sub)
+{ return (0); }
+
+static inline bool
+mmu_interval_check_retry(struct mmu_interval_notifier *interval_sub,
+             unsigned long seq)
+{ return (1); }
+
 #endif /* _LINUXKPI_LINUX_MMU_NOTIFIER_H_ */
