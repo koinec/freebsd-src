@@ -394,6 +394,36 @@ bitmap_xor(unsigned long *dst, const unsigned long *src1,
 		dst[i] = src1[i] ^ src2[i];
 }
 
+#define small_const_nbits(nbits)		\
+	(__builtin_constant_p(nbits) && (nbits) <= BITS_PER_LONG && (nbits) > 0)
+
+static inline void
+bitmap_shift_left(unsigned long *dst, const unsigned long *src,
+	unsigned int shift, unsigned int nbits)
+{
+	if (small_const_nbits(nbits))
+		*dst = (*src << shift) & BITMAP_LAST_WORD_MASK(nbits);
+	else {
+		int k;
+		unsigned int lim = BITS_TO_LONGS(nbits);
+		unsigned int off = shift/BITS_PER_LONG, rem = shift % BITS_PER_LONG;
+
+		for (k = lim - off - 1; k >= 0; --k) {
+			unsigned long upper, lower;
+
+			if (rem && k > 0)
+				lower = src[k - 1] >> (BITS_PER_LONG - rem);
+			else
+				lower = 0;
+			upper = src[k] << rem;
+			dst[k + off] = lower | upper;
+		}
+
+		if (off)
+			memset(dst, 0, off*sizeof(unsigned long));
+	}
+}
+
 static inline void
 bitmap_shift_right(unsigned long *dst, const unsigned long *src,
     unsigned int shift, unsigned int size)
