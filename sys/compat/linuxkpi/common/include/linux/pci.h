@@ -1647,4 +1647,10 @@ pci_wake_from_d3(struct pci_dev *pdev, bool enable)
 	return (0);
 }
 
+static inline bool
+pci_dev_msi_enabled(struct pci_dev *pci_dev)
+{
+	return pci_dev->msi_enabled || pci_dev->msix_enabled;
+}
+
 #endif	/* _LINUXKPI_LINUX_PCI_H_ */
