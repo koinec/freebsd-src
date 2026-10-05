@@ -420,6 +420,20 @@ done:
 	     (bit) < (size);						\
 	     (bit) = find_next_zero_bit((addr), (size), (bit) + 1))
 
+#define for_each_set_bitrange(bit, end, addr, size)		\
+	for ((bit) = 0;		\
+		 (bit) = find_next_bit((addr), (size), bit),			\
+		 (end) = find_next_zero_bit((addr), (size), (bit) + 1),	\
+		 (bit) < (size);	\
+		 (bit) = (end) + 1)
+
+#define for_each_clear_bitrange(bit, end, addr, size)		\
+	for ((bit) = 0;		\
+		 (bit) = find_next_zero_bit((addr), (size), (bit)),	\
+		 (end) = find_next_bit((addr), (size), (bit) + 1),	\
+		 (bit) < (size);		\
+		 (bit) = (end) + 1)
+
 static inline uint64_t
 sign_extend64(uint64_t value, int index)
 {
