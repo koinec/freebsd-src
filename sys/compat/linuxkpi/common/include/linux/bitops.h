@@ -37,6 +37,7 @@
 
 #include <asm-generic/bitsperlong.h>
 #include <linux/bits.h>
+#include <linux/compiler.h>
 
 #define	BIT(nr)			(1UL << (nr))
 #define	BIT_ULL(nr)		(1ULL << (nr))
@@ -433,6 +434,51 @@ done:
 		 (end) = find_next_bit((addr), (size), (bit) + 1),	\
 		 (bit) < (size);		\
 		 (bit) = (end) + 1)
+
+static unsigned long
+_find_next_or_bit(const unsigned long *addr1, const unsigned long *addr2,
+		unsigned long nbits, unsigned long start)
+{
+	unsigned long mask, idx, tmp, sz = nbits, __start = (start);
+
+	if (unlikely(__start >= sz))
+		goto out;
+
+	mask = (BITMAP_FIRST_WORD_MASK(__start));
+	idx = __start / BITS_PER_LONG;
+
+	for (tmp = (addr1[idx] | addr2[idx]) & mask; !tmp; tmp = (addr1[idx] | addr2[idx])) {
+		if ((idx + 1) * BITS_PER_LONG >= sz)
+			goto out;
+		idx++;
+	}
+
+	sz = min(idx * BITS_PER_LONG + __ffs((tmp)), sz);
+out:
+    return sz;
+}
+
+static inline unsigned long
+find_next_or_bit(const unsigned long *addr1, const unsigned long *addr2,
+		unsigned long size, unsigned long offset)
+{
+	if (small_const_nbits(size)) {
+		unsigned long val;
+
+		if (unlikely(offset >= size))
+			return size;
+
+		val = (*addr1 | *addr2) & GENMASK(size - 1, offset);
+		return val ? __ffs(val) : size;
+	}
+
+	return _find_next_or_bit(addr1, addr2, size, offset);
+}
+
+#define for_each_or_bit(bit, addr1, addr2, size)	\
+	for ((bit) = 0;			\
+		 (bit) = find_next_or_bit((addr1), (addr2), (size), (bit)), (bit) < (size);	\
+		 (bit)++)
 
 static inline uint64_t
 sign_extend64(uint64_t value, int index)
