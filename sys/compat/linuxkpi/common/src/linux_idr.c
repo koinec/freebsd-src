@@ -172,6 +172,14 @@ idr_pos(int id, int layer)
 }
 
 void
+idr_init_base(struct idr *idr, int base)
+{
+	bzero(idr, sizeof(*idr));
+	idr->base = (unsigned int)base;
+	IDR_LOCK_INIT(idr);
+}
+
+void
 idr_init(struct idr *idr)
 {
 	bzero(idr, sizeof(*idr));
@@ -274,6 +282,7 @@ idr_remove(struct idr *idr, int id)
 	void *res;
 
 	IDR_LOCK(idr);
+	id -= idr->base;
 	res = idr_remove_locked(idr, id);
 	IDR_UNLOCK(idr);
 
@@ -306,6 +315,7 @@ idr_replace(struct idr *idr, void *ptr, int id)
 	int idx;
 
 	IDR_LOCK(idr);
+	id -= idr->base;
 	il = idr_find_layer_locked(idr, id);
 	idx = id & IDR_MASK;
 
@@ -341,6 +351,7 @@ idr_find(struct idr *idr, int id)
 	void *res;
 
 	IDR_LOCK(idr);
+	id -= idr->base;
 	res = idr_find_locked(idr, id);
 	IDR_UNLOCK(idr);
 	return (res);
@@ -353,11 +364,12 @@ idr_get_next(struct idr *idr, int *nextidp)
 	int id = *nextidp;
 
 	IDR_LOCK(idr);
+	id = (id < idr->base) ? 0 : id - idr->base;
 	for (; id <= idr_max(idr); id++) {
 		res = idr_find_locked(idr, id);
 		if (res == NULL)
 			continue;
-		*nextidp = id;
+		*nextidp = id + idr->base;
 		break;
 	}
 	IDR_UNLOCK(idr);
@@ -652,6 +664,8 @@ idr_alloc_locked(struct idr *idr, void *ptr, int start, int end)
 
 	IDR_LOCK_ASSERT(idr);
 
+	max -= idr->base;
+
 	if (unlikely(start < 0))
 		return (-EINVAL);
 	if (unlikely(max < start))
@@ -668,7 +682,7 @@ idr_alloc_locked(struct idr *idr, void *ptr, int start, int end)
 		idr_remove_locked(idr, id);
 		return (-ENOSPC);
 	}
-	return (id);
+	return (id + idr->base);
 }
 
 int
@@ -698,7 +712,7 @@ idr_alloc_cyclic(struct idr *idr, void *ptr, int start, int end, gfp_t gfp_mask)
 }
 
 static int
-idr_for_each_layer(struct idr_layer *il, int offset, int layer,
+idr_for_each_layer(struct idr_layer *il, int offset, int base, int layer,
     int (*f)(int id, void *p, void *data), void *data)
 {
 	int i, err;
@@ -709,7 +723,7 @@ idr_for_each_layer(struct idr_layer *il, int offset, int layer,
 		for (i = 0; i < IDR_SIZE; i++) {
 			if (il->ary[i] == NULL)
 				continue;
-			err = f(i + offset, il->ary[i],  data);
+			err = f(i + offset + base, il->ary[i],  data);
 			if (err)
 				return (err);
 		}
@@ -719,7 +733,7 @@ idr_for_each_layer(struct idr_layer *il, int offset, int layer,
 		if (il->ary[i] == NULL)
 			continue;
 		err = idr_for_each_layer(il->ary[i],
-		    (i + offset) * IDR_SIZE, layer - 1, f, data);
+		    (i + offset) * IDR_SIZE, base, layer - 1, f, data);
 		if (err)
 			return (err);
 	}
@@ -730,7 +744,7 @@ idr_for_each_layer(struct idr_layer *il, int offset, int layer,
 int
 idr_for_each(struct idr *idp, int (*f)(int id, void *p, void *data), void *data)
 {
-	return (idr_for_each_layer(idp->top, 0, idp->layers - 1, f, data));
+	return (idr_for_each_layer(idp->top, 0, idp->base, idp->layers - 1, f, data));
 }
 
 static int

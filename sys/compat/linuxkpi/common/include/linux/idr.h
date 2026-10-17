@@ -62,6 +62,7 @@ struct idr {
 	struct idr_layer	*free;
 	int			layers;
 	int			next_cyclic_id;
+	unsigned int	base;
 };
 
 /* NOTE: It is the applications responsibility to destroy the IDR */
@@ -88,6 +89,7 @@ void	*idr_replace(struct idr *idp, void *ptr, int id);
 void	*idr_remove(struct idr *idp, int id);
 void	idr_remove_all(struct idr *idp);
 void	idr_destroy(struct idr *idp);
+void	idr_init_base(struct idr *idp, int base);
 void	idr_init(struct idr *idp);
 int	idr_alloc(struct idr *idp, void *ptr, int start, int end, gfp_t);
 int	idr_alloc_cyclic(struct idr *idp, void *ptr, int start, int end, gfp_t);
