@@ -31,6 +31,7 @@
 #ifndef	_LINUXKPI_LINUX_UUID_H
 #define	_LINUXKPI_LINUX_UUID_H
 
+#include <sys/ctype.h>
 #include <linux/random.h>
 
 #define	UUID_SIZE	16
@@ -129,6 +130,18 @@ static inline void
 export_uuid(uint8_t *dst, const linux_uuid_t *src)
 {
 	memcpy(dst, src, sizeof(linux_uuid_t));
+}
+
+static inline bool
+uuid_is_valid(const char *src)
+{
+	for (int i = 0; i < UUID_STRING_LEN; i++) {
+		if(((i == 8) || (i == 13) || (i == 18) || (i == 23)) && (*(src + i) != '-'))
+			return false;
+		if (!isxdigit(*(src + i)))
+			return false;
+	}
+	return true;
 }
 
 #endif	/* _LINUXKPI_LINUX_UUID_H */
