@@ -32,6 +32,7 @@
 #include <linux/fs.h>
 #include <linux/file.h>
 #include <linux/types.h>
+#include <linux/err.h>
 
 static inline struct file *
 anon_inode_getfile(const char *name __unused,
@@ -43,6 +44,28 @@ anon_inode_getfile(const char *name __unused,
 	file->private_data = priv;
 
 	return (file);
+}
+
+static int
+anon_inode_getfd(const char *name, const struct file_operations *fops,
+	void *priv, int flags)
+{
+	int fd;
+	struct file *file;
+
+	fd = get_unused_fd_flags(flags);
+	if (fd < 0)
+		return fd;
+
+	file = anon_inode_getfile(name, fops, priv, flags);
+	if (IS_ERR(file)) {
+		put_unused_fd(fd);
+		return PTR_ERR(file);
+	}
+
+	fd_install(fd, file);
+
+	return fd;
 }
 
 #endif	/* _LINUXKPI_LINUX_ANON_INODES_H_ */
