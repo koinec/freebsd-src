@@ -1653,4 +1653,16 @@ pci_dev_msi_enabled(struct pci_dev *pci_dev)
 	return pci_dev->msi_enabled || pci_dev->msix_enabled;
 }
 
+static inline void
+pci_d3cold_enable(struct pci_dev *pci_dev)
+{
+	return;
+}
+
+static inline void
+pci_d3cold_disable(struct pci_dev *pci_dev)
+{
+	return;
+}
+
 #endif	/* _LINUXKPI_LINUX_PCI_H_ */
