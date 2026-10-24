@@ -38,6 +38,14 @@
 /* #include <linux/completion.h> */
 /* #include <linux/wait.h> */
 
+enum rpm_status {
+	RPM_INVALID = -1,
+	RPM_ACTIVE = 0,
+	RPM_RESUMING,
+	RPM_SUSPENDED,
+	RPM_SUSPENDING,
+};
+
 struct device;
 
 typedef struct pm_message {
@@ -50,6 +58,9 @@ struct dev_pm_domain {
 struct dev_pm_info {
 	atomic_t usage_count;
 	bool can_wakeup;
+#ifdef CONFIG_PM
+	enum rpm_status runtime_status;
+#endif
 };
 
 #define	PM_EVENT_FREEZE		0x0001
