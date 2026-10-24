@@ -1677,4 +1677,15 @@ pci_d3cold_disable(struct pci_dev *pci_dev)
 	return;
 }
 
+/*
+ * FIXME - Currently, the ACPI _PR3 object is forced to report as unsupported.
+ * When CONFIG_ACPI is defined, logic must be implemented to query ACPI and
+ *  correctly determine whether D3cold is supported.
+ */
+static inline bool
+pci_pr3_present(struct pci_dev *pdev)
+{
+	return false;
+}
+
 #endif	/* _LINUXKPI_LINUX_PCI_H_ */
