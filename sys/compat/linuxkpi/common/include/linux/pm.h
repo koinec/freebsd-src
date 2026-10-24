@@ -58,6 +58,7 @@ struct dev_pm_domain {
 struct dev_pm_info {
 	atomic_t usage_count;
 	bool can_wakeup;
+	bool no_pm;
 #ifdef CONFIG_PM
 	enum rpm_status runtime_status;
 #endif

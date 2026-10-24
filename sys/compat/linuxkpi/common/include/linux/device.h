@@ -707,4 +707,16 @@ void lkpi_devm_release_action(struct device *dev, void (*action)(void *), void *
 #define	devm_release_action(dev, action, data)	\
 	lkpi_devm_release_action(dev, action, data)
 
+static inline bool
+device_pm_not_required(struct device *dev)
+{
+	return dev->power.no_pm;
+}
+
+static inline void
+device_set_pm_not_required(struct device *dev)
+{
+	dev->power.no_pm = true;
+}
+
 #endif	/* _LINUXKPI_LINUX_DEVICE_H_ */
