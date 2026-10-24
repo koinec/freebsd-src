@@ -58,7 +58,7 @@ lkpi_80211_pm_suspend(struct pci_dev *pdev, pm_message_t state)
 		goto err;
 
 	/* Logic duplicated from linux_pci_suspend(). */
-	pmops = pdev->pdrv->driver.pm;
+	pmops = pdev->driver->driver.pm;
 	if (sc->suspend != NULL)
 		error = sc->suspend(pdev, state);
 	else if (pmops != NULL && pmops->suspend != NULL) {
@@ -103,7 +103,7 @@ lkpi_80211_pm_resume(struct pci_dev *pdev)
 	/* Call order: pdev then wireless. */
 
 	/* Logic duplicated from linux_pci_resume(). */
-	pmops = pdev->pdrv->driver.pm;
+	pmops = pdev->driver->driver.pm;
 	if (sc->resume != NULL) {
 		error = sc->resume(pdev);
 	} else if (pmops != NULL && pmops->resume != NULL) {
@@ -165,10 +165,10 @@ lkpi_80211_pm_attach(device_t dev)
 	pdev = device_get_softc(device_get_parent(dev));
 
 	/* Intercept the driver suspend/resume calls. */
-	sc->suspend = pdev->pdrv->suspend;
-	pdev->pdrv->suspend = lkpi_80211_pm_suspend;
-	sc->resume = pdev->pdrv->resume;
-	pdev->pdrv->resume = lkpi_80211_pm_resume;
+	sc->suspend = pdev->driver->suspend;
+	pdev->driver->suspend = lkpi_80211_pm_suspend;
+	sc->resume = pdev->driver->resume;
+	pdev->driver->resume = lkpi_80211_pm_resume;
 
 	return (0);
 }
@@ -183,8 +183,8 @@ lkpi_80211_pm_detach(device_t dev)
 	pdev = device_get_softc(device_get_parent(dev));
 
 	/* Restore the original notifications. */
-	pdev->pdrv->suspend = sc->suspend;
-	pdev->pdrv->resume = sc->resume;
+	pdev->driver->suspend = sc->suspend;
+	pdev->driver->resume = sc->resume;
 
 	return (0);
 }

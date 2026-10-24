@@ -335,7 +335,7 @@ struct pci_mmio_region {
 struct pci_dev {
 	struct device		dev;
 	struct list_head	links;
-	struct pci_driver	*pdrv;
+	struct pci_driver	*driver;
 	struct pci_bus		*bus;
 	struct pci_dev		*root;
 	pci_power_t		current_state;
@@ -584,7 +584,7 @@ pci_upstream_bridge(struct pci_dev *pdev)
 		 * We can use the `isdrm` flag to determine this.
 		 */
 		bridge = pdev->dev.bsddev;
-		if (pdev->pdrv != NULL && pdev->pdrv->isdrm)
+		if (pdev->driver != NULL && pdev->driver->isdrm)
 			bridge = device_get_parent(bridge);
 		if (bridge == NULL)
 			goto done;
@@ -1183,7 +1183,7 @@ pcie_get_speed_cap(struct pci_dev *dev)
 	 *
 	 * Treat "drmn" as special again as it is not a PCI device.
 	 */
-	if (dev->pdrv != NULL && dev->pdrv->isdrm) {
+	if (dev->driver != NULL && dev->driver->isdrm) {
 		pbus = pci_upstream_bridge(dev);
 		if (pbus == NULL)
 			return (PCI_SPEED_UNKNOWN);

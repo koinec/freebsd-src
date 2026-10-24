@@ -153,7 +153,7 @@ lkpi_pci_reserve_bar(struct pci_dev *pdev, struct resource_list *rl,
 	KASSERT(type == SYS_RES_IOPORT || type == SYS_RES_MEMORY,
 	    ("trying to reserve non-BAR type %d", type));
 
-	dev = pdev->pdrv != NULL && pdev->pdrv->isdrm ?
+	dev = pdev->driver != NULL && pdev->driver->isdrm ?
 	    device_get_parent(pdev->dev.bsddev) : pdev->dev.bsddev;
 	res = pci_reserve_map(device_get_parent(dev), dev, type, rid, 0, ~0,
 	    1, 1, 0);
@@ -680,7 +680,7 @@ linux_pci_attach_device(device_t dev, struct pci_driver *pdrv,
 	else
 		PCI_GET_ID(parent, dev, PCI_ID_RID, &rid);
 	pdev->devfn = rid;
-	pdev->pdrv = pdrv;
+	pdev->driver = pdrv;
 	rle = lkpi_pci_get_rle(pdev, SYS_RES_IRQ, 0, false);
 	if (rle != NULL)
 		pdev->dev.irq = rle->start;
@@ -759,8 +759,8 @@ linux_pci_detach_device(struct pci_dev *pdev)
 	 * until we return from here.
 	 */
 
-	if (pdev->pdrv != NULL)
-		pdev->pdrv->remove(pdev);
+	if (pdev->driver != NULL)
+		pdev->driver->remove(pdev);
 
 	/*
 	 * As on Linux when a driver is unbound, release the devres actions now.
@@ -1177,7 +1177,7 @@ pci_resource_start(struct pci_dev *pdev, int bar)
 
 	if ((rle = lkpi_pci_get_bar(pdev, bar, true)) == NULL)
 		return (0);
-	dev = pdev->pdrv != NULL && pdev->pdrv->isdrm ?
+	dev = pdev->driver != NULL && pdev->driver->isdrm ?
 	    device_get_parent(pdev->dev.bsddev) : pdev->dev.bsddev;
 	error = bus_translate_resource(dev, rle->type, rle->start, &newstart);
 	if (error != 0) {
@@ -1589,10 +1589,10 @@ lkpi_pci_suspend(device_t dev)
 	error = 0;
 	linux_set_current(curthread);
 	pdev = device_get_softc(dev);
-	pmops = pdev->pdrv->driver.pm;
+	pmops = pdev->driver->driver.pm;
 
-	if (pdev->pdrv->suspend != NULL)
-		error = -pdev->pdrv->suspend(pdev, pm);
+	if (pdev->driver->suspend != NULL)
+		error = -pdev->driver->suspend(pdev, pm);
 	else if (pmops != NULL && pmops->suspend != NULL) {
 		error = -pmops->suspend(&pdev->dev);
 		if (error == 0 && pmops->suspend_late != NULL)
@@ -1613,10 +1613,10 @@ lkpi_pci_resume(device_t dev)
 	error = 0;
 	linux_set_current(curthread);
 	pdev = device_get_softc(dev);
-	pmops = pdev->pdrv->driver.pm;
+	pmops = pdev->driver->driver.pm;
 
-	if (pdev->pdrv->resume != NULL)
-		error = -pdev->pdrv->resume(pdev);
+	if (pdev->driver->resume != NULL)
+		error = -pdev->driver->resume(pdev);
 	else if (pmops != NULL && pmops->resume != NULL) {
 		if (pmops->resume_early != NULL)
 			error = -pmops->resume_early(&pdev->dev);
@@ -1633,8 +1633,8 @@ lkpi_pci_shutdown(device_t dev)
 
 	linux_set_current(curthread);
 	pdev = device_get_softc(dev);
-	if (pdev->pdrv->shutdown != NULL)
-		pdev->pdrv->shutdown(pdev);
+	if (pdev->driver->shutdown != NULL)
+		pdev->driver->shutdown(pdev);
 	return (0);
 }
 
@@ -1649,8 +1649,8 @@ lkpi_pci_iov_init(device_t dev, uint16_t num_vfs, const nvlist_t *pf_config)
 
 	linux_set_current(curthread);
 	pdev = device_get_softc(dev);
-	if (pdev->pdrv->bsd_iov_init != NULL)
-		error = pdev->pdrv->bsd_iov_init(dev, num_vfs, pf_config);
+	if (pdev->driver->bsd_iov_init != NULL)
+		error = pdev->driver->bsd_iov_init(dev, num_vfs, pf_config);
 	else
 		error = EINVAL;
 	return (error);
@@ -1663,8 +1663,8 @@ lkpi_pci_iov_uninit(device_t dev)
 
 	linux_set_current(curthread);
 	pdev = device_get_softc(dev);
-	if (pdev->pdrv->bsd_iov_uninit != NULL)
-		pdev->pdrv->bsd_iov_uninit(dev);
+	if (pdev->driver->bsd_iov_uninit != NULL)
+		pdev->driver->bsd_iov_uninit(dev);
 }
 
 static int
@@ -1675,8 +1675,8 @@ lkpi_pci_iov_add_vf(device_t dev, uint16_t vfnum, const nvlist_t *vf_config)
 
 	linux_set_current(curthread);
 	pdev = device_get_softc(dev);
-	if (pdev->pdrv->bsd_iov_add_vf != NULL)
-		error = pdev->pdrv->bsd_iov_add_vf(dev, vfnum, vf_config);
+	if (pdev->driver->bsd_iov_add_vf != NULL)
+		error = pdev->driver->bsd_iov_add_vf(dev, vfnum, vf_config);
 	else
 		error = EINVAL;
 	return (error);
@@ -2560,7 +2560,7 @@ lkpi_fb_helper_getinfo(device_t dev)
 	device_t fbd;
 
 	pdev = device_get_softc(dev);
-	if (pdev->pdrv == NULL || !pdev->pdrv->isdrm)
+	if (pdev->driver == NULL || !pdev->driver->isdrm)
 		return (NULL);
 
 	fbd = device_find_child(dev, "fbd", -1);
