@@ -39,6 +39,8 @@ typedef s64 ktime_t;
 #define	KTIME_MAX			((s64)~((u64)1 << 63))
 #define	KTIME_SEC_MAX			(KTIME_MAX / NSEC_PER_SEC)
 
+#define TAI_OFFSET_SEC	37L
+
 static inline int64_t
 ktime_to_ns(ktime_t kt)
 {
@@ -287,6 +289,16 @@ ktime_get_raw_fast_ns(void)
 	struct timespec ts;
 
 	getnanouptime(&ts);
+	return (ktime_to_ns(timespec_to_ktime(ts)));
+}
+
+static inline uint64_t
+ktime_get_clocktai_ns(void)
+{
+	struct timespec ts;
+
+	getnanotime(&ts);
+	ts.tv_sec += TAI_OFFSET_SEC;
 	return (ktime_to_ns(timespec_to_ktime(ts)));
 }
 
