@@ -75,14 +75,14 @@
 #endif /* __POSIX_VISIBLE >= 199309 */
 
 #ifdef __BSD_VISIBLE
-#define	CLOCK_TAI		16
+#define	CLOCK_TAI		17
 #endif
 
 /*
  * Linux compatible names.
  */
 #if __BSD_VISIBLE
-#define	CLOCK_BOOTTIME		CLOCK_MONOTONIC
+#define	CLOCK_BOOTTIME		16
 #define	CLOCK_REALTIME_COARSE	CLOCK_REALTIME_FAST
 #define	CLOCK_MONOTONIC_COARSE	CLOCK_MONOTONIC_FAST
 #endif
