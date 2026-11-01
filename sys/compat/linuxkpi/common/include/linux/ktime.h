@@ -257,6 +257,12 @@ ktime_get_real_seconds(void)
 	return (ts.tv_sec);
 }
 
+static inline uint64_t
+ktime_get_real_ns(void)
+{
+	return ktime_to_ns(ktime_get_real());
+}
+
 static inline ktime_t
 ktime_get_raw(void)
 {
