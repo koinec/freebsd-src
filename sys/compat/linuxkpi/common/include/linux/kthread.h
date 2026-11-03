@@ -174,4 +174,14 @@ kthread_flush_worker(struct kthread_worker *worker)
 	taskqueue_drain_all(worker->tq);
 }
 
+static inline void
+kthread_use_mm(struct mm_struct *mm)
+{
+}
+
+static inline void
+kthread_unuse_mm(struct mm_struct *mm)
+{
+}
+
 #endif /* _LINUXKPI_LINUX_KTHREAD_H_ */
