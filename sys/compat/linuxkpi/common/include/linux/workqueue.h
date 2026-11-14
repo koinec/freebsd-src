@@ -33,6 +33,7 @@
 #include <linux/kernel.h>
 #include <linux/timer.h>
 #include <linux/slab.h>
+#include <linux/workqueue_types.h>
 
 #include <asm/atomic.h>
 
@@ -45,30 +46,13 @@
 #define	WQ_UNBOUND (1 << 0)
 #define	WQ_HIGHPRI (1 << 1)
 
-struct work_struct;
-typedef void (*work_func_t)(struct work_struct *);
-
 struct work_exec {
 	TAILQ_ENTRY(work_exec) entry;
 	struct work_struct *target;
 };
 
-struct workqueue_struct {
-	struct taskqueue *taskqueue;
-	struct mtx exec_mtx;
-	TAILQ_HEAD(, work_exec) exec_head;
-	atomic_t draining;
-};
-
 #define	WQ_EXEC_LOCK(wq) mtx_lock(&(wq)->exec_mtx)
 #define	WQ_EXEC_UNLOCK(wq) mtx_unlock(&(wq)->exec_mtx)
-
-struct work_struct {
-	struct task work_task;
-	struct workqueue_struct *work_queue;
-	work_func_t func;
-	atomic_t state;
-};
 
 struct rcu_work {
 	struct work_struct work;
