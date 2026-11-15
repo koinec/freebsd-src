@@ -43,6 +43,8 @@ extern unsigned long jiffies;	/* defined in sys/kern/subr_ticks.S */
 
 #define	MAX_JIFFY_OFFSET	((LONG_MAX >> 1) - 1)
 
+#define	HZ	hz
+
 #define	time_after(a, b)	((long)((b) - (a)) < 0)
 #define	time_after32(a, b)	((int32_t)((uint32_t)(b) - (uint32_t)(a)) < 0)
 #define	time_before(a, b)	time_after(b,a)
@@ -54,8 +56,7 @@ extern unsigned long jiffies;	/* defined in sys/kern/subr_ticks.S */
 #define	time_is_after_eq_jiffies(a) time_after_eq(a, jiffies)
 #define	time_is_after_jiffies(a) time_after(a, jiffies)
 #define	time_is_before_jiffies(a)	time_before(a, jiffies)
-
-#define	HZ	hz
+#define secs_to_jiffies(s) (unsigned long)((s) * HZ)
 
 extern uint64_t lkpi_nsec2hz_rem;
 extern uint64_t lkpi_nsec2hz_div;
