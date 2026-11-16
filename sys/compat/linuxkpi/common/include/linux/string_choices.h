@@ -68,4 +68,10 @@ str_plural(size_t num)
 	return ((num == 1) ? "" : "s");
 }
 
+static inline const char *
+str_up_down(bool value)
+{
+	return (value ? "up" : "down");
+}
+
 #endif
