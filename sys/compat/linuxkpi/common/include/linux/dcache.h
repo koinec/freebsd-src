@@ -34,6 +34,7 @@
 struct dentry {
 	struct vnode *d_inode;
 	struct pfs_node *d_pfs_node;	/* FreeBSD specific field */
+	struct dentry *d_parent;
 };
 
 static inline struct vnode *
