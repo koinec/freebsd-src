@@ -852,6 +852,12 @@ pci_sriov_get_totalvfs(struct pci_dev *dev)
 	return (0);
 }
 
+static inline int
+pci_sriov_set_totalvfs(struct pci_dev *dev, uint16_t vfs)
+{
+	return (0);
+}
+
 #define	pci_iomap_range(pdev, mmio_bar, mmio_off, mmio_size)		\
     linuxkpi_pci_iomap_range(pdev, mmio_bar, mmio_off, mmio_size)
 #define	pci_iomap(pdev, mmio_bar, mmio_size)				\
