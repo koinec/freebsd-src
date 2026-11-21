@@ -69,5 +69,7 @@
 #define	ENOSR		533
 #define	ELNRNG		534
 #define	ENAVAIL		535
+#define	EREMCHG		536
+#define	ENOPKG		537
 
 #endif					/* _LINUXKPI_LINUX_ERRNO_H_ */
