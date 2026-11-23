@@ -703,4 +703,8 @@ int lkpi_devm_device_add_group(struct device *dev, const struct attribute_group 
 #define	devm_device_add_group(dev, group)	\
 	lkpi_devm_device_add_group(dev, group)
 
+void lkpi_devm_release_action(struct device *dev, void (*action)(void *), void *data);
+#define	devm_release_action(dev, action, data)	\
+	lkpi_devm_release_action(dev, action, data)
+
 #endif	/* _LINUXKPI_LINUX_DEVICE_H_ */

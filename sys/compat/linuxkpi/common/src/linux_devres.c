@@ -191,6 +191,24 @@ lkpi_devres_release_free_list(struct device *dev)
 	}
 }
 
+void *
+lkpi_devres_remove(struct device *dev, void(*release)(struct device *, void *),
+    int (*match)(struct device *, void *, void *), void *mp)
+{
+	struct devres *dr;
+
+	spin_lock(&dev->devres_lock);
+	dr = lkpi_devres_find_dr(dev, release, match, mp);
+	if (dr != NULL)
+		lkpi_devres_unlink_locked(dev, dr);
+	spin_unlock(&dev->devres_lock);
+
+	if (dr == NULL)
+		return NULL;
+
+	return dr->__drdata;
+}
+
 int
 lkpi_devres_destroy(struct device *dev, void(*release)(struct device *, void *),
     int (*match)(struct device *, void *, void *), void *mp)
@@ -252,6 +270,18 @@ struct devres_action {
 	void (*action)(void *);
 };
 
+static int
+lkpi_devm_action_match(struct device *dev, void *res, void *mp)
+{
+	struct devres_action *devres;
+	struct devres_action *match;
+
+	devres = res;
+	match = mp;
+
+	return ((devres->action == match->action) && (devres->data == match->data));
+}
+
 static void
 lkpi_devm_action_release(struct device *dev, void *res)
 {
@@ -289,3 +319,23 @@ lkpi_devm_add_action_or_reset(struct device *dev, void (*action)(void *), void *
 
 	return (rv);
 }
+
+void
+lkpi_devm_release_action(struct device *dev, void (*action)(void *), void *data)
+{
+	struct devres_action devres;
+	struct devres *drremove;
+
+	devres.data = data;
+	devres.action = action;
+
+	drremove = lkpi_devres_remove(dev, lkpi_devm_action_release, lkpi_devm_action_match, &devres);
+	if (drremove == NULL)
+		return;
+
+	KASSERT(action != NULL, ("%s: action is NULL\n", __func__));
+	lkpi_devm_action_release(dev, drremove);
+
+	lkpi_devres_free(drremove);
+}
+
